@@ -17,18 +17,6 @@ BinContainer::BinContainer( uint16_t x, uint16_t y,uint16_t width, uint16_t heig
     this->fillColor = color;
     this->caption = caption;
 
-    Serial.println("Initialise Contstructor");
-    Serial.println(x);
-    Serial.print(":");
-    Serial.print(",");
-    Serial.println(y);
-    Serial.print(":");
-    Serial.print(",");
-    Serial.println("CAPTION");
-    Serial.print(":");
-    Serial.print(caption);
-
-
 }
 
 void BinContainer::SetCollectionStartFrequency(uint16_t startYear,uint16_t startMonth,uint16_t StartMonthDay,uint16_t everyNWeeks)
@@ -37,6 +25,13 @@ void BinContainer::SetCollectionStartFrequency(uint16_t startYear,uint16_t start
    this->startMonth    =this->startMonth;         //IE 1 ( Jan )
    this->StartMonthDay =this->StartMonthDay;      //IE 23 ( 23rd of the startMonth )
    this->everyNWeeks   =this->everyNWeeks;        //IE 1 or 2 or 3
+}
+
+String BinContainer::GetDayString()
+{
+
+   return "FRI";
+   
 }
 
 void BinContainer::Draw(TFT_eSPI tft)
@@ -55,8 +50,7 @@ void BinContainer::Draw(TFT_eSPI tft)
       break;
       case 2:DrawPaperBag(tft);
       break;
-      case 3:
-      DrawFoodBin(tft);
+      case 3:DrawFoodBin(tft);
       break;
        
       default:
@@ -94,6 +88,10 @@ void BinContainer::DrawWheelie(TFT_eSPI tft)
    tft.setTextColor(TFT_RED);
    tft.setTextFont(3);
    tft.drawCentreString(caption,capX,capY,1);
+
+   //Draw DayName
+   tft.setTextColor(TFT_BLACK);
+   tft.drawCentreString(GetDayString(),capX,capY+20,1);
 
 }
 

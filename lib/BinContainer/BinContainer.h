@@ -14,6 +14,7 @@ uint16_t height;
 uint16_t binType;
 uint16_t fillColor;
 String  caption;
+String  dayString;
 
 uint16_t startYear;                //IE 2024
 uint16_t startMonth;               //IE 1 ( Jan )
@@ -37,7 +38,8 @@ public: // These variables contain when this bin started and, the frequency of c
  void DrawHandledBag(TFT_eSPI tft);
  void DrawPaperBag(TFT_eSPI tft);
  void DrawFoodBin(TFT_eSPI tft);
- 
+ String GetDayString();
 
-
+   
+    
 };
