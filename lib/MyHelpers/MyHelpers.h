@@ -26,17 +26,26 @@ SOFTWARE.
 #define MyHelpers_h
 
 #include <Arduino.h>
+#include <time.h>
+#include <TimeLib.h>
 class MyHelpers
 {
     private:
     String weekDays[7]={"Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"};
     String months[12]={"Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"};
+    uint monthDays[13] = {0,31,28,31,30,31,30,31,31,30,31,30,31};
 
     public:
+    
     char * string2char(String command);
     String getDOMSuffix(uint8_t day);
     String getDateInfoString(time_t rawtime, uint8_t dayOfTheWeek);
     String getTimeStampString(time_t rawtime,bool showColon);
+    String getDayOfMonthString(time_t rawtime);
+    String getDayOfWeekString(time_t rawtime);
+    String getFullDateString(time_t rawTime);
+    String getMonthDayString(time_t rawtime) ;
+
 };
 
 #endif

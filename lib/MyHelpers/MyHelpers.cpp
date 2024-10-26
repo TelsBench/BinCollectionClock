@@ -42,12 +42,69 @@ String MyHelpers::getDOMSuffix(uint8_t day){
     }
 }
 
-String MyHelpers::getDateInfoString(time_t rawtime, uint8_t dayOfTheWeek) {
+String MyHelpers::getDayOfWeekString(time_t rawtime)
+{
+   TimeElements te;
+   breakTime(rawtime,te);
+   switch(te.Wday)
+   {
+      case 2 : return "Mon";
+      break;
+      case 3 : return "Tue";
+      break;
+      case 4: return "Wed";
+      break;
+      case 5 : return "Thu";
+      break;
+      case 6 : return "Fri";
+      break;
+      case 7 : return "Sat";
+      break;
+      case 1 : return "Sun";
+      break;
+      
+      default : return "ERR";
+  
+   }
+
+}
+
+String MyHelpers::getMonthDayString(time_t rawtime) 
+{
+    struct tm * ti;
+    ti = localtime (&rawtime);
+    uint8_t month = ti->tm_mon ;
+    uint8_t mday = ti->tm_mday;
+    return  String(mday) + "/" +  String(month+1);        
+}
+
+String MyHelpers::getDateInfoString(time_t rawtime, uint8_t dayOfTheWeek) 
+{
     struct tm * ti;
     ti = localtime (&rawtime);
     uint8_t month = ti->tm_mon ;
     uint8_t mday = ti->tm_mday;
     return weekDays[dayOfTheWeek] + " " + months[month]+ " " + String(mday) + getDOMSuffix(mday);        
+}
+
+// Returns month day / month i.e. 22/1
+String MyHelpers::getDayOfMonthString(time_t rawtime)
+{
+
+    struct tm * ti;
+    ti = localtime (&rawtime);
+    uint8_t month = ti->tm_mon ;
+    uint8_t mday = ti->tm_mday;
+    return   String(mday) + "/" + String(month);  
+    
+}
+
+ String MyHelpers::getFullDateString(time_t rawTime)
+{
+  TimeElements te;
+  breakTime(rawTime,te);
+  return   String(te.Day) + String("/") + String(te.Month) + String("/") + String(te.Year+1970);
+    
 }
 
 String MyHelpers::getTimeStampString(time_t rawtime,bool showColon=true) {

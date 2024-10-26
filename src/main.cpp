@@ -8,6 +8,13 @@
 #include "MyHelpers.h"
 #include <TimeLib.h>
 #include <time.h>
+/////////////////
+#include <iostream>
+#include <vector>
+#include <algorithm>
+#include <ctime>
+#include <math.h>
+
 
 #define LEAP_YEAR(Y)     ( ((1970+(Y))>0) && !((1970+(Y))%4) && ( ((1970+(Y))%100) || !((1970+(Y))%400) ) )
 
@@ -17,6 +24,8 @@ TFT_eSPI tft = TFT_eSPI();
 //Others
 MyHelpers myHelpers;
 
+
+
 #define Keys_SSID  "BTHub6-6GWX"
 #define Keys_SSID_PASSWORD   "KadLn3rJwX6r"
 #define Keys_NTP_SERVER1  "europe.pool.ntp.org"    
@@ -24,36 +33,169 @@ MyHelpers myHelpers;
 #define Keys_TIMEZONE_OFFSET_SECONDS  0
 #define Keys_DST_OFFSET_SECONDS  3600  
 
-//Time Client
-WiFiUDP ntpUDP;
-NTPClient timeClient(ntpUDP,Keys_NTP_SERVER1);
-  
-
 //DEFINES
 #define DST_SWITCH  GPIO_NUM_19 // Daylight Saving Switch input GPIO Pin.
-#define DO_CONFIG   GPIO_NUM_15 // Press before Power On/Reset, clock will go into SoftAP mode and allow config via a web browser.
+#define DO_CONFIG   GPIO_NUM_16 // Press before Power On/Reset, clock will go into SoftAP mode and allow config via a web browser.
 
 #define numBins  4  //Number of bins needed
 
- BinContainer AllBins[numBins];
 
-void displayTimeString( char* timeStr )
+//Time Client
+WiFiUDP ntpUDP;
+NTPClient timeClient(ntpUDP,Keys_NTP_SERVER1);
+
+
+// Main Loop Control
+bool firstTime = true;
+
+//Colon Only Appears every half second
+bool showColon = true;
+
+//LastKnownDSTSwitch
+int  LastKnownDSTSWITCH=LOW;
+
+uint8_t CurrentMonth;
+uint8_t CurrentDay;
+uint8_t CurrentHour;
+uint8_t CurrentMinute;
+uint8_t CurrentSecond;
+
+
+void DSTCHECK()
 {
-  tft.fillRect(0,180,360,240,TFT_BLACK);
-  tft.setTextColor(TFT_CYAN);   
-  tft.setTextSize(6);
-  tft.drawString(timeStr,22,160);  
+  
+
+      //Display DST Switch position.
+      if( digitalRead(DST_SWITCH)==HIGH) 
+      {
+          timeClient.setTimeOffset(Keys_TIMEZONE_OFFSET_SECONDS ); 
+      }
+      else
+      {
+          timeClient.setTimeOffset(Keys_TIMEZONE_OFFSET_SECONDS + Keys_DST_OFFSET_SECONDS);
+      }
+
+
+
+    bool LastKnownDSTSWITCH = digitalRead(DST_SWITCH);
+    Serial.println("DST-SWITCH-CHANGED");
+
+   //Force an update which includes sync with NTPServer.
+   timeClient.forceUpdate();
+   delay(1000);
+
+  
 }
 
-void updateScreen(unsigned long epochTime, uint8_t day, bool showColon)
+
+
+ BinContainer AllBins[4] = { BinContainer(timeClient),BinContainer(timeClient),BinContainer(timeClient),BinContainer(timeClient)};
+
+void displayTimeString( bool colonOn)
 {
 
-   timeClient.update();
-    String currentTime = myHelpers.getTimeStampString(epochTime,showColon);
-    String  currentDateInfo = myHelpers.getDateInfoString(epochTime,day);
-    displayTimeString(myHelpers.string2char(currentTime));
+  // //Get The Day, Minute, Hour and Second Now
+  //  bool upDateHour;
+  //  bool upDateMinute;
+  //  bool updateSecond;
+  TimeElements te;
+  
+  breakTime(timeClient.getEpochTime(),te);
+
+  
+   tft.setTextColor(TFT_CYAN);   
+   tft.setTextSize(4);
+
+   //If First Time, then assign the current time values to the CurrentTimes.
+   if( firstTime )
+   {
+     breakTime(timeClient.getEpochTime(),te);
+
+     setTime(16,59,30,25,10,54);
+
+     CurrentMonth = te.Month;
+     CurrentDay = te.Day;
+     CurrentHour = te.Hour;
+     CurrentMinute = te.Minute;
+
+     //TODO: Display Day, Hour, Minute Time.
+     tft.fillRect(0,160,128,240,TFT_BLACK);  
+     tft.drawString(String(te.Hour<10? " " : "") + String(te.Hour),22,160,2);  
+
+   }
+   else
+   {
+
+    //If Day Change
+     if(CurrentDay != te.Day)
+     {
+       CurrentDay = te.Day;
+       //Update Day
+
+       //Redraw Bins
+     }
+
+     //Deal with colon
+     //Clear Colon
+
+     if(colonOn)
+     {
+       //DrawColon
+     }
+     else
+     {
+       //ClearColon Area
+     }
+
+
+     if(CurrentHour != te.Hour)
+     {
+      CurrentHour = te.Hour;
+      //Update Hour
+        tft.fillRect(0,180,128,240,TFT_BLACK);
+        tft.setTextColor(TFT_CYAN);   
+        tft.setTextSize(4);
+        tft.drawString(String(te.Hour<10? " " : "") + String(te.Hour),22,160,2);  
+     }
+
+
+     if(CurrentHour != te.Hour)
+     {
+        CurrentHour = te.Hour;
+        //Update Minute
+     }
+        
+     
+   }
+
+
 
 }
+
+// void updateScreen(unsigned long epochTime, uint8_t day, bool showColon)
+// {
+
+//    timeClient.update();
+
+//    //Get The Day, Minute, Hour and Second Now
+//    bool upDateHour;
+//    bool upDateMinute;
+//    bool updateSecond;
+   
+//    //If First Time, then assign the current time values to the CurrentTimes.
+//    if( firstTime )
+//    {
+//      CurrentDay = timeClient.getDay();
+//      CurrentHour = timeClient.getHours();
+//      CurrentMinute = timeClient.getMinutes();
+//    }
+ 
+
+//     String currentTime = myHelpers.getTimeStampString(epochTime,showColon);
+//     String  currentDateInfo = myHelpers.getDateInfoString(epochTime,day);
+//     displayTimeString(myHelpers.string2char(currentTime));
+
+// }
 
 
 bool GetConnected(){
@@ -89,111 +231,68 @@ bool GetConnected(){
   return isConnected; 
 }
 
-String getTimeStampString(time_t rawtime,bool showColon=true) {
-    struct tm * ti;
-    ti = localtime (&rawtime);
-    uint8_t hours     = ti->tm_hour;
-    String  hoursStr  = hours < 10 ? "0" + String(hours) : String(hours);
-    uint8_t minutes   = ti->tm_min;
-    String  minuteStr = minutes < 10 ? "0" + String(minutes) : String(minutes);
-    return  hoursStr + (showColon ? ":" : " " ) + minuteStr;
+String getFullDateString(time_t rawTime)
+{
+  TimeElements te;
+  breakTime(rawTime,te);
+  return   String(te.Day) + String("/") + String(te.Month) + String("/") + String(te.Year+1970); 
 }
 
-bool leapyear(int year)
-{
-   if (year % 4 == 0 && year % 100 != 0 || year % 400 == 0)
-      return true;  // yep, it's a leap year
-   else
-      return false;
-}
+ time_t getTimeDateFromElements( uint16_t FourDigitYear, uint8_t month, uint8_t day, uint16_t daysOffset)
+ {
+      TimeElements colDay_tm;
+      colDay_tm.Year=(uint8_t)(FourDigitYear-1970);
+      colDay_tm.Month=month;
+      colDay_tm.Day=day; //TUE
+      colDay_tm.Hour=0;
+      colDay_tm.Minute=0;
+      colDay_tm.Second=0;   
 
-void printI00(int val, char delim)
+      //Add or subtract days to the calculated time_t and return it.
+      time_t theTime = makeTime(colDay_tm) + (daysOffset * 3600 * 24);
+      return theTime;
+ }
+
+void DrawBins()
 {
-if (val < 10) Serial.print('0');
-Serial.print(val);
-if (delim > 0) Serial.print(delim);
-return;
+
+  tft.fillRect(0,0,360,145,TFT_LIGHTGREY);
+  for( int i = 0; i< numBins;i++)
+  {
+       AllBins[i].Draw(tft);
+  }  
+
 }
 
 void setup(void) 
 {
 
+Serial.begin(115200);
+
+
+  //DSTCHECK on Startup or when Position Changes of DST Swtich.
+   int currentDSTSwitchState =  digitalRead(DST_SWITCH);   
+
+   //Display DST Switch position.
+   if( digitalRead(DST_SWITCH)==HIGH) 
+   {
+      timeClient.setTimeOffset(Keys_DST_OFFSET_SECONDS); 
+   }
+   else
+   {
+      timeClient.setTimeOffset(Keys_TIMEZONE_OFFSET_SECONDS + Keys_DST_OFFSET_SECONDS); 
+   }
+   LastKnownDSTSWITCH = currentDSTSwitchState;
+
 
    //External 10K pullup resistors may be required
    pinMode(DO_CONFIG,INPUT_PULLUP);
    pinMode(DST_SWITCH,INPUT_PULLUP); 
-   Serial.begin(115200);
+   
    
    tft.init();
    tft.setRotation(1);
    tft.setTextSize(1);
-
-
-  //TESTS
-  uint monthDays[13] = {0,31,28,31,30,31,30,31,31,30,31,30,31};
-
-  uint testDay;
-
-  for( int y = 2023; y<2025;y++)
-  {
-       //Leap Adjustment
-       if(leapyear(y)) 
-         monthDays[2]=29; 
-       else
-         monthDays[2]=28; 
-       Serial.print("FEB DAYS ="); Serial.println( monthDays[2]);
-
-     for( int m=1;m<13;m++)
-     {
-
-
-        for( int d=1; d<=monthDays[m];d++)
-        {
-
-
-
-          BinContainer bin =  BinContainer(30,10,40,60,  0 ,TFT_BLACK,"House");        
-          bin.SetCollectionStartFrequency(y,m,d,2);        
-          tmElements_t tm;
-          tm.Year = y-1970;
-          tm.Month = m;
-          tm.Day = d;
-          tm.Hour = 0;
-          tm.Minute =0;
-          tm.Second =0;
-          time_t t;
-
-          t = makeTime(tm);
-
-          Serial.print(dayStr(weekday(t))); Serial.print(",");
-          //Serial.print(  String(" (") + String(weekday(t)) + String(") "));
-          Serial.print( String(day(t)) +"," );// + myHelpers.getDOMSuffix(d) );
-          Serial.print( monthShortStr(month(t)));Serial.print(",");
-          Serial.print(year(t));
-          Serial.println("");
-          // printI00(hour(t), ':');
-          // printI00(minute(t), ':');
-          // printI00(second(t), ' ');
-          // Serial.print("weekday=");
-          //Serial.println(String((weekday(t)))); 
-
-       
-
-        }
-      }
-
-    }
-
-
-  // BinContainer bin =  BinContainer(30,10,40,60,  0 ,TFT_BLACK,"House");
-  // bin.SetCollectionStartFrequency(2024,10,1,2);
-
-
-
-
-
-   //TESTS END
-   while(1){}
 
 
    if( !GetConnected()) 
@@ -206,48 +305,118 @@ void setup(void)
       timeClient.begin(); 
       timeClient.forceUpdate();
    }
-   
+  
+ 
+     
+  TimeElements exp_tm;  
+  time_t exp_t; 
+  exp_tm.Year = 2024-1970;exp_tm.Month=10;exp_tm.Day=24;exp_tm.Hour=0;exp_tm.Minute=0;exp_tm.Second=0;
+  exp_t = makeTime(exp_tm);
+  AllBins[3] =  BinContainer(timeClient);
+  AllBins[3].Init(30,10,40,60,0,TFT_BLACK,"House");
+  AllBins[3].SetCollectionStartFrequency(exp_t,2,timeClient.getEpochTime());
+  
+  exp_tm.Year = 2024-1970;exp_tm.Month=10;exp_tm.Day=24;exp_tm.Hour=0;exp_tm.Minute=0;exp_tm.Second=0;
+  exp_t = makeTime(exp_tm);
+  AllBins[0] =  BinContainer(timeClient);
+  AllBins[0].Init(100,10,40,60, 0,TFT_GREEN,"Gardn");
+  AllBins[0].SetCollectionStartFrequency(exp_t,2, timeClient.getEpochTime());
+
+//** THESE TWO NEED SORTING _ GETTING DINNER NOW */
+  exp_tm.Year = 2024-1970;exp_tm.Month=11;exp_tm.Day=7;exp_tm.Hour=0;exp_tm.Minute=0;exp_tm.Second=0;
+  exp_t = makeTime(exp_tm); 
+
+  AllBins[1] =  BinContainer(timeClient);
+  AllBins[1].Init(170,10,40,60, 0,TFT_RED,"Recyc");
+  AllBins[1].SetCollectionStartFrequency(exp_t,2, timeClient.getEpochTime());
+
+  exp_tm.Year = 2024-1970;exp_tm.Month=11;exp_tm.Day=7;exp_tm.Hour=0;exp_tm.Minute=0;exp_tm.Second=0;
+  exp_t = makeTime(exp_tm); 
+
+  AllBins[2] =  BinContainer(timeClient);
+  AllBins[2].Init(240,10,40,60, 0,TFT_BLACK,"Food");
+  AllBins[2].SetCollectionStartFrequency(exp_t,1, timeClient.getEpochTime());
 
 
 
 
-
-
- //Setup Bins
-  AllBins[0] =  BinContainer(30,10,40,60,  0 ,TFT_BLACK,"House");
-  AllBins[0].SetCollectionStartFrequency(2024,10,1,2);
-
-  AllBins[1] =  BinContainer(100,10,40,60, 0,TFT_GREEN,"Gardn");
-  AllBins[1].SetCollectionStartFrequency(2024,10,2,2);
-
-  AllBins[2] =  BinContainer(170,10,40,60, 0,TFT_RED,"Recyc");
-  AllBins[2].SetCollectionStartFrequency(2024,9,3,2);
-
-  AllBins[3] =  BinContainer(240,10,40,60, 0,TFT_BLACK,"Food");
-  AllBins[3].SetCollectionStartFrequency(2024,9,4,1);
-
-  tft.fillRect(0,0,360,145,TFT_LIGHTGREY);
-  for( int i = 0; i< numBins;i++)
-  {
-
-       AllBins[i].Draw(tft);
-
-  }  
 
 }
 
-bool colonOn;
-void loop() {
 
- 
+
+bool colonOn;
+int displayBinsCounter =0;
+void loop() 
+{
+
+   //DSTCHECK on Startup or when Position Changes of DST Swtich.
+  if( firstTime || (LastKnownDSTSWITCH != digitalRead(DST_SWITCH))) 
+  { 
+    DSTCHECK(); 
+  }
+
+
  //Clear Time Section of screen
 
- displayTimeString( myHelpers.string2char(myHelpers.getTimeStampString(timeClient.getEpochTime(),colonOn))); 
+ displayTimeString(colonOn); 
 
+ 
+ //Draw the bins on first iteration or every 'n' seconds
+ if(firstTime || displayBinsCounter++>2)
+ {
+    DrawBins();
+    displayBinsCounter=0;
+ }
+
+  tft.resetViewport();
+  for(int x=0; x<24;x++)
+  {
+    for( int mins=0;mins<60;mins++)
+    {
+
+      tft.setTextSize(4);
+      delay(30);
+      tft.fillRect(0,160,82,240,TFT_BLACK); 
+      if(x/10==0) 
+      {
+        tft.setTextColor(TFT_DARKCYAN);
+      }   
+      else
+      {
+        tft.setTextColor(TFT_CYAN);
+      }
+       
+      tft.drawString(String(x / 10),11,160,2); 
+      tft.setTextColor(TFT_CYAN);
+      tft.drawString(  String(x%10),47,160,2); 
+
+      //Colon
+      tft.fillRect(83,160,110,240,TFT_BLACK);  
+      tft.drawString(showColon? ":" : " ",84,160,2); 
+      showColon=!showColon;
+      
+      //Mins
+      tft.fillRect(111,160,169,240,TFT_BLACK);  
+      tft.drawString(String(mins<10? "0" : "") + String(mins),102,160,2);
+
+      //Day
+      tft.fillRect(170,160,320,240,TFT_BLACK);  
+      tft.setTextSize(2);
+      tft.drawString(String("Wed-") + String("29"),195,160,2);
+
+      //year
+      tft.drawString(String(2024),195,190,2);
+
+    } 
+
+  }
     
  delay(1000);
 
  colonOn=!colonOn;
 
-  
+ //No longer first time after first iteration of the loop
+ firstTime=false;  
+
 }
