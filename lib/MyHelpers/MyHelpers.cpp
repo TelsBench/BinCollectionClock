@@ -42,11 +42,10 @@ String MyHelpers::getDOMSuffix(uint8_t day){
     }
 }
 
-String MyHelpers::getDayOfWeekString(time_t rawtime)
+String MyHelpers::getWeekDayString(uint8_t weekDay)
 {
-   TimeElements te;
-   breakTime(rawtime,te);
-   switch(te.Wday)
+
+   switch(weekDay)
    {
       case 2 : return "Mon";
       break;

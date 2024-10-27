@@ -225,8 +225,8 @@ void BinContainer::DrawWheelie(TFT_eSPI tft)
 
    //Draw DayName
    tft.setTextColor(TFT_BLACK);
-   String dow =myHelpers.getDayOfWeekString((int)startCollectionDate);
-   tft.drawCentreString(dow,capX,capY+20,1);
+    String dow =myHelpers.getWeekDayString((int)startCollectionDate);
+    tft.drawCentreString(dow,capX,capY+20,1);
 
    //Draw Month/Day
    tft.setTextColor(TFT_BLACK);

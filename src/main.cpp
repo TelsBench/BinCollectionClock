@@ -13,7 +13,7 @@
 #include <vector>
 #include <algorithm>
 #include <ctime>
-#include <math.h>
+
 
 
 #define LEAP_YEAR(Y)     ( ((1970+(Y))>0) && !((1970+(Y))%4) && ( ((1970+(Y))%100) || !((1970+(Y))%400) ) )
@@ -56,9 +56,11 @@ int  LastKnownDSTSWITCH=LOW;
 
 uint8_t CurrentMonth;
 uint8_t CurrentDay;
+uint8_t CurrentWeekDay;
 uint8_t CurrentHour;
 uint8_t CurrentMinute;
 uint8_t CurrentSecond;
+uint8_t CurrentYear;
 
 
 void DSTCHECK()
@@ -77,7 +79,7 @@ void DSTCHECK()
 
 
 
-    bool LastKnownDSTSWITCH = digitalRead(DST_SWITCH);
+    LastKnownDSTSWITCH = digitalRead(DST_SWITCH);
     Serial.println("DST-SWITCH-CHANGED");
 
    //Force an update which includes sync with NTPServer.
@@ -87,115 +89,106 @@ void DSTCHECK()
   
 }
 
+void displayHour(int8_t hour)
+{
+  tft.setTextSize(4);
+  tft.fillRect(0,160,82,240,TFT_BLACK); 
+  if(hour/10==0) 
+  {
+    tft.setTextColor(TFT_DARKCYAN);
+  }   
+  else
+  {
+    tft.setTextColor(TFT_CYAN);
+  }
+
+  tft.drawString(String(hour / 10),11,160,2); 
+  tft.setTextColor(TFT_CYAN);
+  tft.drawString(  String(hour%10),47,160,2);
+
+}
+
+void displayColon(bool showColon)
+{
+    //Colon
+    tft.setTextSize(4);
+    tft.fillRect(83,160,110,240,TFT_BLACK);  
+    if(showColon)
+    tft.drawString(":",84,160,2); 
+    showColon=!showColon;
+
+}
+
+void displayMinute(int8_t minute)
+{
+    //Mins
+    tft.setTextSize(4);
+    tft.fillRect(111,160,169,240,TFT_BLACK);  
+    tft.drawString(String(minute<10? "0" : "") + String(minute),102,160,2);
+
+}
+
+void displayWeekDayYear(uint8_t weekDay,uint8_t monthDay, uint8_t year)
+{
+    tft.fillRect(170,160,320,240,TFT_BLACK);  
+    tft.setTextSize(2);
+    tft.drawString(myHelpers.getWeekDayString(weekDay) + "-" + String(monthDay),195,160,2);
+    tft.drawString(String(year+1970),195,190,2);
+}
 
 
- BinContainer AllBins[4] = { BinContainer(timeClient),BinContainer(timeClient),BinContainer(timeClient),BinContainer(timeClient)};
+
+
+BinContainer AllBins[4] = { BinContainer(timeClient),BinContainer(timeClient),BinContainer(timeClient),BinContainer(timeClient)};
 
 void displayTimeString( bool colonOn)
 {
 
-  // //Get The Day, Minute, Hour and Second Now
-  //  bool upDateHour;
-  //  bool upDateMinute;
-  //  bool updateSecond;
   TimeElements te;
   
   breakTime(timeClient.getEpochTime(),te);
 
-  
-   tft.setTextColor(TFT_CYAN);   
-   tft.setTextSize(4);
 
    //If First Time, then assign the current time values to the CurrentTimes.
    if( firstTime )
    {
-     breakTime(timeClient.getEpochTime(),te);
 
-     setTime(16,59,30,25,10,54);
+    CurrentMonth = te.Month;
+    CurrentDay = te.Day;
+    CurrentWeekDay = te.Wday;
+    CurrentHour = te.Hour;
+    CurrentMinute = te.Minute;
+    
 
-     CurrentMonth = te.Month;
-     CurrentDay = te.Day;
-     CurrentHour = te.Hour;
-     CurrentMinute = te.Minute;
+     //Clear Bottom Section of screen
+    tft.fillRect(0,160,320,240,TFT_BLACK); 
 
-     //TODO: Display Day, Hour, Minute Time.
-     tft.fillRect(0,160,128,240,TFT_BLACK);  
-     tft.drawString(String(te.Hour<10? " " : "") + String(te.Hour),22,160,2);  
-
+    displayHour(te.Hour);
+    displayColon(showColon);
+    displayMinute(te.Minute);
+    displayWeekDayYear(te.Wday,te.Day,te.Year);
    }
    else
    {
 
-    //If Day Change
-     if(CurrentDay != te.Day)
-     {
-       CurrentDay = te.Day;
-       //Update Day
-
-       //Redraw Bins
-     }
-
-     //Deal with colon
-     //Clear Colon
-
-     if(colonOn)
-     {
-       //DrawColon
-     }
-     else
-     {
-       //ClearColon Area
-     }
-
-
-     if(CurrentHour != te.Hour)
-     {
+    
+    //HOUR
+    if(CurrentHour != te.Hour)
+    {
       CurrentHour = te.Hour;
-      //Update Hour
-        tft.fillRect(0,180,128,240,TFT_BLACK);
-        tft.setTextColor(TFT_CYAN);   
-        tft.setTextSize(4);
-        tft.drawString(String(te.Hour<10? " " : "") + String(te.Hour),22,160,2);  
-     }
+      displayHour(te.Hour);
+    }
 
+    //Colon
+    displayColon(showColon);
+    showColon=!showColon;
+    
+    displayMinute(te.Minute);
+    displayWeekDayYear(te.Wday,te.Day,te.Year);
 
-     if(CurrentHour != te.Hour)
-     {
-        CurrentHour = te.Hour;
-        //Update Minute
-     }
-        
-     
    }
 
-
-
 }
-
-// void updateScreen(unsigned long epochTime, uint8_t day, bool showColon)
-// {
-
-//    timeClient.update();
-
-//    //Get The Day, Minute, Hour and Second Now
-//    bool upDateHour;
-//    bool upDateMinute;
-//    bool updateSecond;
-   
-//    //If First Time, then assign the current time values to the CurrentTimes.
-//    if( firstTime )
-//    {
-//      CurrentDay = timeClient.getDay();
-//      CurrentHour = timeClient.getHours();
-//      CurrentMinute = timeClient.getMinutes();
-//    }
- 
-
-//     String currentTime = myHelpers.getTimeStampString(epochTime,showColon);
-//     String  currentDateInfo = myHelpers.getDateInfoString(epochTime,day);
-//     displayTimeString(myHelpers.string2char(currentTime));
-
-// }
 
 
 bool GetConnected(){
@@ -238,6 +231,7 @@ String getFullDateString(time_t rawTime)
   return   String(te.Day) + String("/") + String(te.Month) + String("/") + String(te.Year+1970); 
 }
 
+//TODO:UNUSED
  time_t getTimeDateFromElements( uint16_t FourDigitYear, uint8_t month, uint8_t day, uint16_t daysOffset)
  {
       TimeElements colDay_tm;
@@ -337,13 +331,7 @@ Serial.begin(115200);
   AllBins[2].Init(240,10,40,60, 0,TFT_BLACK,"Food");
   AllBins[2].SetCollectionStartFrequency(exp_t,1, timeClient.getEpochTime());
 
-
-
-
-
 }
-
-
 
 bool colonOn;
 int displayBinsCounter =0;
@@ -357,8 +345,7 @@ void loop()
   }
 
 
- //Clear Time Section of screen
-
+ 
  displayTimeString(colonOn); 
 
  
@@ -369,52 +356,11 @@ void loop()
     displayBinsCounter=0;
  }
 
-  tft.resetViewport();
-  for(int x=0; x<24;x++)
-  {
-    for( int mins=0;mins<60;mins++)
-    {
 
-      tft.setTextSize(4);
-      delay(30);
-      tft.fillRect(0,160,82,240,TFT_BLACK); 
-      if(x/10==0) 
-      {
-        tft.setTextColor(TFT_DARKCYAN);
-      }   
-      else
-      {
-        tft.setTextColor(TFT_CYAN);
-      }
-       
-      tft.drawString(String(x / 10),11,160,2); 
-      tft.setTextColor(TFT_CYAN);
-      tft.drawString(  String(x%10),47,160,2); 
-
-      //Colon
-      tft.fillRect(83,160,110,240,TFT_BLACK);  
-      tft.drawString(showColon? ":" : " ",84,160,2); 
-      showColon=!showColon;
-      
-      //Mins
-      tft.fillRect(111,160,169,240,TFT_BLACK);  
-      tft.drawString(String(mins<10? "0" : "") + String(mins),102,160,2);
-
-      //Day
-      tft.fillRect(170,160,320,240,TFT_BLACK);  
-      tft.setTextSize(2);
-      tft.drawString(String("Wed-") + String("29"),195,160,2);
-
-      //year
-      tft.drawString(String(2024),195,190,2);
-
-    } 
-
-  }
     
- delay(1000);
+ delay(500);
 
- colonOn=!colonOn;
+ 
 
  //No longer first time after first iteration of the loop
  firstTime=false;  
