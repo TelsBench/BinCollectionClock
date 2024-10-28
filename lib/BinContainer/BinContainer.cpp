@@ -74,7 +74,7 @@ time_t BinContainer::GetNextValidCollectionDate(time_t expectedStart_tm,uint16_t
 String BinContainer::getWeekday(time_t posixTime) {
     const int SECONDS_IN_A_DAY = 86400;
     const int DAYS_IN_A_WEEK = 7;
-    const char* weekdays[] = {"Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"};
+    const char* weekdays[] = {"Sun", "Mon", "Tue", "Wed", "Thur", "Fri", "Sat"};
 
     // January 1, 1970 was a Thursday
     const int BASE_DAY_OF_WEEK = 4; // Thursday (0=Sunday, 1=Monday, ..., 6=Saturday)
@@ -123,7 +123,9 @@ time_t BinContainer::SetCollectionStartFrequency(time_t expectedStart_tm,uint16_
    //is either today or in the future and use that.   
    time_t nextValidDate =  this->GetNextValidCollectionDate(expectedStart_tm,everyNWeeks,  local_tm);
 
-   return this->startCollectionDate=nextValidDate;  
+   this->startCollectionDate=nextValidDate;  
+   return nextValidDate;
+
 }
 void BinContainer::SetExplicitCollectionDate(time_t val)
 {
@@ -154,8 +156,6 @@ time_t BinContainer::tmConvert_t(int YYYY, byte MM, byte DD, byte hh, byte mm, b
   return someEpochTime;
 }
 
-
-
 void BinContainer::Draw(TFT_eSPI tft)
 {
 
@@ -164,8 +164,10 @@ void BinContainer::Draw(TFT_eSPI tft)
    TimeElements te;
    breakTime(colDate_t,te);
 
+   Serial.println("BinName : " + this->caption);
    Serial.println("ColDate : " + myHelpers.getFullDateString(colDate_t));
    Serial.println("TimeNow : " + myHelpers.getFullDateString(timeNow_t));
+   Serial.println("WeekDay : " + this->getWeekday(colDate_t));
    
    time_t sunday_t = BinContainer::getThisSunday(timeClient.getEpochTime());
    bool collectionNotThisWeek = colDate_t>sunday_t;
@@ -225,7 +227,7 @@ void BinContainer::DrawWheelie(TFT_eSPI tft)
 
    //Draw DayName
    tft.setTextColor(TFT_BLACK);
-    String dow =myHelpers.getWeekDayString((int)startCollectionDate);
+    String dow =this->getWeekday(startCollectionDate);
     tft.drawCentreString(dow,capX,capY+20,1);
 
    //Draw Month/Day

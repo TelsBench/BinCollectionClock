@@ -36,7 +36,6 @@ MyHelpers myHelpers;
 //DEFINES
 #define DST_SWITCH  GPIO_NUM_19 // Daylight Saving Switch input GPIO Pin.
 #define DO_CONFIG   GPIO_NUM_16 // Press before Power On/Reset, clock will go into SoftAP mode and allow config via a web browser.
-
 #define numBins  4  //Number of bins needed
 
 
@@ -145,33 +144,31 @@ void displayTimeString( bool colonOn)
 {
 
   TimeElements te;
-  
   breakTime(timeClient.getEpochTime(),te);
 
-
-   //If First Time, then assign the current time values to the CurrentTimes.
-   if( firstTime )
-   {
+  //If First Time, then assign the current time values to the CurrentTimes.
+  if( firstTime )
+  {
 
     CurrentMonth = te.Month;
     CurrentDay = te.Day;
     CurrentWeekDay = te.Wday;
     CurrentHour = te.Hour;
     CurrentMinute = te.Minute;
+    CurrentYear= te.Year;
     
 
-     //Clear Bottom Section of screen
+    //Clear Bottom Section of screen
     tft.fillRect(0,160,320,240,TFT_BLACK); 
 
     displayHour(te.Hour);
     displayColon(showColon);
     displayMinute(te.Minute);
     displayWeekDayYear(te.Wday,te.Day,te.Year);
-   }
-   else
-   {
+  }
+  else
+  {
 
-    
     //HOUR
     if(CurrentHour != te.Hour)
     {
@@ -183,11 +180,16 @@ void displayTimeString( bool colonOn)
     displayColon(showColon);
     showColon=!showColon;
     
-    displayMinute(te.Minute);
-    displayWeekDayYear(te.Wday,te.Day,te.Year);
+    // if( CurrentMinute!=te.Minute)
+    // {
+      displayMinute(te.Minute);
+      displayWeekDayYear(te.Wday,te.Day,te.Year);
+      CurrentMinute=te.Minute;
+    // }
 
-   }
+    
 
+  } 
 }
 
 
@@ -304,29 +306,27 @@ Serial.begin(115200);
      
   TimeElements exp_tm;  
   time_t exp_t; 
-  exp_tm.Year = 2024-1970;exp_tm.Month=10;exp_tm.Day=24;exp_tm.Hour=0;exp_tm.Minute=0;exp_tm.Second=0;
+  exp_tm.Year = 2024-1970;exp_tm.Month=10;exp_tm.Day=29;exp_tm.Hour=0;exp_tm.Minute=0;exp_tm.Second=0;
   exp_t = makeTime(exp_tm);
   AllBins[3] =  BinContainer(timeClient);
   AllBins[3].Init(30,10,40,60,0,TFT_BLACK,"House");
   AllBins[3].SetCollectionStartFrequency(exp_t,2,timeClient.getEpochTime());
   
-  exp_tm.Year = 2024-1970;exp_tm.Month=10;exp_tm.Day=24;exp_tm.Hour=0;exp_tm.Minute=0;exp_tm.Second=0;
+  exp_tm.Year = 2024-1970;exp_tm.Month=10;exp_tm.Day=30;exp_tm.Hour=0;exp_tm.Minute=0;exp_tm.Second=0;
   exp_t = makeTime(exp_tm);
   AllBins[0] =  BinContainer(timeClient);
   AllBins[0].Init(100,10,40,60, 0,TFT_GREEN,"Gardn");
   AllBins[0].SetCollectionStartFrequency(exp_t,2, timeClient.getEpochTime());
 
 //** THESE TWO NEED SORTING _ GETTING DINNER NOW */
-  exp_tm.Year = 2024-1970;exp_tm.Month=11;exp_tm.Day=7;exp_tm.Hour=0;exp_tm.Minute=0;exp_tm.Second=0;
+  exp_tm.Year = 2024-1970;exp_tm.Month=10;exp_tm.Day=29;exp_tm.Hour=0;exp_tm.Minute=0;exp_tm.Second=0;
   exp_t = makeTime(exp_tm); 
-
   AllBins[1] =  BinContainer(timeClient);
   AllBins[1].Init(170,10,40,60, 0,TFT_RED,"Recyc");
   AllBins[1].SetCollectionStartFrequency(exp_t,2, timeClient.getEpochTime());
 
-  exp_tm.Year = 2024-1970;exp_tm.Month=11;exp_tm.Day=7;exp_tm.Hour=0;exp_tm.Minute=0;exp_tm.Second=0;
+  exp_tm.Year = 2024-1970;exp_tm.Month=10;exp_tm.Day=29;exp_tm.Hour=0;exp_tm.Minute=0;exp_tm.Second=0;
   exp_t = makeTime(exp_tm); 
-
   AllBins[2] =  BinContainer(timeClient);
   AllBins[2].Init(240,10,40,60, 0,TFT_BLACK,"Food");
   AllBins[2].SetCollectionStartFrequency(exp_t,1, timeClient.getEpochTime());
