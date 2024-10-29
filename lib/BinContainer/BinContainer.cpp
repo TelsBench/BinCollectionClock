@@ -10,8 +10,6 @@
 
 void BinContainer::Init( uint16_t x, uint16_t y,uint16_t width, uint16_t height, uint16_t binType , uint16_t color, String caption)
 {
-   
-
     this->x = x;
     this->y = y;
     this->binType = binType;
@@ -20,23 +18,17 @@ void BinContainer::Init( uint16_t x, uint16_t y,uint16_t width, uint16_t height,
     this->fillColor = color;
     this->caption = caption;
     const char* weekdayNames[] = {"Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"};
-
-
 }
 
 
 //Literally Returns this field
 time_t BinContainer::GetCurrentCollectionDate()
 {
-
   return this->startCollectionDate;
-
-
 }
 //Calculates the next valid Collectiion Date
 time_t BinContainer::GetNextValidCollectionDate(time_t expectedStart_tm,uint16_t everyNWeeks, time_t  local_tm)
 {
-
    // Sanitise any values on both expected and local times supplied   
    TimeElements expdtm;         //sptm Supplied Time Elements
    breakTime(expectedStart_tm,expdtm); //Time_t localTime supplied by caller
@@ -48,7 +40,6 @@ time_t BinContainer::GetNextValidCollectionDate(time_t expectedStart_tm,uint16_t
    localTime.Hour=localTime.Minute=localTime.Second=0;
    local_tm=makeTime(localTime);
 
-   
    //If Collection Day Has Passsed Set to next collection Date
    if( local_tm>expectedStart_tm)    
    {
@@ -61,9 +52,7 @@ time_t BinContainer::GetNextValidCollectionDate(time_t expectedStart_tm,uint16_t
             breakTime(expectedStart_tm,chkElement);
             expectedStart_tm+=weeksIntervalInSeconds;
         }
-
        return expectedStart_tm;
-
    }
    else
    { //Return the given expected date
@@ -97,26 +86,19 @@ String BinContainer::getWeekday(time_t posixTime) {
     localTime_tm.Second=0;
     localTime_t = makeTime(localTime_tm);
 
-
     // If this is sunday, then return the same date
     if( localTime_tm.Wday == 1) return localTime_t;
-
-
     int daysToSunday = 7 - localTime_tm.Wday + 1;
 
     // add  the days to get the next Sunday
     time_t sunday_t = localTime_t += daysToSunday * 24 * 3600; // 24 hours * 3600 seconds
-   TimeElements sunday_tm;
-   
+   TimeElements sunday_tm;  
    breakTime(sunday_t,sunday_tm);
-
    return sunday_t;
-
  }
 
 time_t BinContainer::SetCollectionStartFrequency(time_t expectedStart_tm,uint16_t everyNWeeks, time_t  local_tm)
 {
-
    this->collectionFrequencyInWeeks = collectionFrequencyInWeeks;
 
    //If this date has passed, then work out the next StartDate based on that and the number of weeks spacing until the date contrived
@@ -125,7 +107,6 @@ time_t BinContainer::SetCollectionStartFrequency(time_t expectedStart_tm,uint16_
 
    this->startCollectionDate=nextValidDate;  
    return nextValidDate;
-
 }
 void BinContainer::SetExplicitCollectionDate(time_t val)
 {
@@ -158,28 +139,18 @@ time_t BinContainer::tmConvert_t(int YYYY, byte MM, byte DD, byte hh, byte mm, b
 
 void BinContainer::Draw(TFT_eSPI tft)
 {
-
    time_t timeNow_t = this->timeClient.getEpochTime();
    time_t colDate_t = this->GetCurrentCollectionDate();
    TimeElements te;
    breakTime(colDate_t,te);
 
-   Serial.println("BinName : " + this->caption);
-   Serial.println("ColDate : " + myHelpers.getFullDateString(colDate_t));
-   Serial.println("TimeNow : " + myHelpers.getFullDateString(timeNow_t));
-   Serial.println("WeekDay : " + this->getWeekday(colDate_t));
-   
    time_t sunday_t = BinContainer::getThisSunday(timeClient.getEpochTime());
    bool collectionNotThisWeek = colDate_t>sunday_t;
-   Serial.println("Later Status : " + collectionNotThisWeek?"LATER" :"NOT-LATER");
 
    //Bail if this bin does not get collected this week
    if(collectionNotThisWeek) return;
 
-   //WE are going to draw.
-
    timeClient.update();
-
 
    switch(this->binType)
    {
@@ -193,7 +164,7 @@ void BinContainer::Draw(TFT_eSPI tft)
       case 3:DrawFoodBin(tft);
       break;  
 
-      default:
+      default://No Action at this point.
       break;
    }
 }
@@ -227,26 +198,23 @@ void BinContainer::DrawWheelie(TFT_eSPI tft)
 
    //Draw DayName
    tft.setTextColor(TFT_BLACK);
-    String dow =this->getWeekday(startCollectionDate);
-    tft.drawCentreString(dow,capX,capY+20,1);
+   String dow =this->getWeekday(startCollectionDate);
+   tft.drawCentreString(dow,capX,capY+20,1);
 
    //Draw Month/Day
    tft.setTextColor(TFT_BLACK);
    String monthAndDay =myHelpers.getMonthDayString((int)startCollectionDate);
    tft.drawCentreString(monthAndDay,capX,capY+40,1); 
-
 }
 void BinContainer::DrawHandledBag(TFT_eSPI tft)
 {
-
+   //Future development
 }
 void BinContainer::DrawPaperBag(TFT_eSPI tft)
 {
-
-
+   //Future development
 }
 void BinContainer::DrawFoodBin(TFT_eSPI tft)
 {
-
-
+   //Future development
 }

@@ -43,6 +43,8 @@ MyHelpers myHelpers;
 WiFiUDP ntpUDP;
 NTPClient timeClient(ntpUDP,Keys_NTP_SERVER1);
 
+//Prototypes
+void DrawBins();
 
 // Main Loop Control
 bool firstTime = true;
@@ -91,7 +93,8 @@ void DSTCHECK()
 void displayHour(int8_t hour)
 {
   tft.setTextSize(4);
-  tft.fillRect(0,160,82,240,TFT_BLACK); 
+  tft.fillRect(0,160,80,80,TFT_BLACK); 
+  //tft.drawRect(0,160,80,80,TFT_RED);
   if(hour/10==0) 
   {
     tft.setTextColor(TFT_DARKCYAN);
@@ -111,44 +114,44 @@ void displayColon(bool showColon)
 {
     //Colon
     tft.setTextSize(4);
-    tft.fillRect(83,160,110,240,TFT_BLACK);  
+    tft.fillRect(83,160,20,80,TFT_BLACK);  
+    //tft.drawRect(83,160,20,80,TFT_BLUE);
     if(showColon)
-    tft.drawString(":",84,160,2); 
+    tft.drawString(":",89,160,2); 
     showColon=!showColon;
-
 }
 
 void displayMinute(int8_t minute)
 {
-    //Mins
     tft.setTextSize(4);
-    tft.fillRect(111,160,169,240,TFT_BLACK);  
-    tft.drawString(String(minute<10? "0" : "") + String(minute),102,160,2);
-
+    tft.fillRect(107,160,80,80,TFT_BLACK);  
+    //tft.drawRect(107,160,80,80,TFT_YELLOW);  
+    tft.drawString(String(minute<10? "0" : "") + String(minute),109,160,2);
 }
 
 void displayWeekDayYear(uint8_t weekDay,uint8_t monthDay, uint8_t year)
 {
-    tft.fillRect(170,160,320,240,TFT_BLACK);  
+    tft.fillRect(190,160,127,80,TFT_BLACK); 
+    //tft.drawRect(190,160,129,80,TFT_GREEN); 
     tft.setTextSize(2);
-    tft.drawString(myHelpers.getWeekDayString(weekDay) + "-" + String(monthDay),195,160,2);
-    tft.drawString(String(year+1970),195,190,2);
+    tft.drawString(myHelpers.getWeekDayString(weekDay) + "-" + String(monthDay),205,160,2);
+    tft.drawString(String(year+1970),205,190,2);
 }
-
-
 
 
 BinContainer AllBins[4] = { BinContainer(timeClient),BinContainer(timeClient),BinContainer(timeClient),BinContainer(timeClient)};
 
 void displayTimeString( bool colonOn)
 {
-
   TimeElements te;
-  breakTime(timeClient.getEpochTime(),te);
 
+  //TODO: REMOVE int DELAY=2000;
+  
   //If First Time, then assign the current time values to the CurrentTimes.
   if( firstTime )
   {
+    timeClient.update();
+    breakTime(timeClient.getEpochTime(),te);
 
     CurrentMonth = te.Month;
     CurrentDay = te.Day;
@@ -157,17 +160,22 @@ void displayTimeString( bool colonOn)
     CurrentMinute = te.Minute;
     CurrentYear= te.Year;
     
-
     //Clear Bottom Section of screen
     tft.fillRect(0,160,320,240,TFT_BLACK); 
 
     displayHour(te.Hour);
     displayColon(showColon);
+    //TODO: REMOVE delay(DELAY);
     displayMinute(te.Minute);
+    //TODO: REMOVE delay(DELAY);
     displayWeekDayYear(te.Wday,te.Day,te.Year);
+
+    DrawBins();
+
   }
   else
   {
+    breakTime(timeClient.getEpochTime(),te);
 
     //HOUR
     if(CurrentHour != te.Hour)
@@ -180,14 +188,19 @@ void displayTimeString( bool colonOn)
     displayColon(showColon);
     showColon=!showColon;
     
-    // if( CurrentMinute!=te.Minute)
-    // {
+    //TODO: REMOVE delay(DELAY);
+    if( CurrentMinute!=te.Minute)
+    {
       displayMinute(te.Minute);
-      displayWeekDayYear(te.Wday,te.Day,te.Year);
       CurrentMinute=te.Minute;
-    // }
+    }     
 
-    
+    if( CurrentDay!=te.Day)
+    {     
+      displayWeekDayYear(te.Wday,te.Day,te.Year);
+      CurrentDay=te.Day;
+      DrawBins();
+    }
 
   } 
 }
@@ -213,7 +226,7 @@ bool GetConnected(){
    delay(1000 ); 
    if( WiFi.status() == WL_CONNECTED) 
    { 
-      tft.drawCentreString("You are Connected...",10,200,2);
+      tft.drawString("You are Connected...",10,200,2);
       delay (1000 ); 
       isConnected = true;
       break;
@@ -344,25 +357,10 @@ void loop()
     DSTCHECK(); 
   }
 
-
- 
- displayTimeString(colonOn); 
-
- 
- //Draw the bins on first iteration or every 'n' seconds
- if(firstTime || displayBinsCounter++>2)
- {
-    DrawBins();
-    displayBinsCounter=0;
- }
-
-
-    
- delay(500);
-
- 
+  delay(500);
 
  //No longer first time after first iteration of the loop
+ displayTimeString(colonOn); 
  firstTime=false;  
 
 }
