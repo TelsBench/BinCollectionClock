@@ -81,9 +81,9 @@ String BinContainer::getWeekday(time_t posixTime) {
  {
     TimeElements localTime_tm;
     breakTime(localTime_t,localTime_tm);
-    localTime_tm.Hour=0;
-    localTime_tm.Minute=0;
-    localTime_tm.Second=0;
+    localTime_tm.Hour=23;
+    localTime_tm.Minute=59;
+    localTime_tm.Second=59;
     localTime_t = makeTime(localTime_tm);
 
     // If this is sunday, then return the same date
@@ -142,13 +142,23 @@ void BinContainer::Draw(TFT_eSPI tft)
    time_t timeNow_t = this->timeClient.getEpochTime();
    time_t colDate_t = this->GetCurrentCollectionDate();
    TimeElements te;
+   TimeElements tNowEl;
+   breakTime(timeNow_t,tNowEl);tNowEl.Hour=tNowEl.Minute=tNowEl.Second=0;
+   timeNow_t = makeTime(tNowEl);
+
    breakTime(colDate_t,te);
 
-   time_t sunday_t = BinContainer::getThisSunday(timeClient.getEpochTime());
-   bool collectionNotThisWeek = colDate_t>sunday_t;
 
-   //Bail if this bin does not get collected this week
-   if(collectionNotThisWeek) return;
+   time_t sunday_t = BinContainer::getThisSunday(timeClient.getEpochTime());
+ 
+   bool binVisible = colDate_t<=sunday_t &&  colDate_t>=timeNow_t;
+
+   if(binVisible==false)
+   {
+      //Clear Bin Screen
+      tft.fillRect(this->x,this->y,this->width,160-this->height,TFT_LIGHTGREY);
+      return;
+   } 
 
    timeClient.update();
 
