@@ -27,7 +27,7 @@ SOFTWARE.
 
 #include <Arduino.h>
 #include <time.h>
-#include <TimeLib.h>
+
 class MyHelpers
 {
     private:
@@ -37,13 +37,8 @@ class MyHelpers
 
     public:
     
-    char * string2char(String command);
     String getDOMSuffix(uint8_t day);
-    String getDateInfoString(time_t rawtime, uint8_t dayOfTheWeek);
-    String getTimeStampString(time_t rawtime,bool showColon);
-    String getDayOfMonthString(time_t rawtime);
     String getWeekDayString(uint8_t weekDay);
-    String getFullDateString(time_t rawTime);
     String getMonthDayString(time_t rawtime) ;
 
 };

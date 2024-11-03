@@ -1,7 +1,7 @@
 /*
 MIT License
 
-Copyright (c) [2023] [TEL at @TELsBench channel on youtube]
+Copyright (c) [2024] [TEL at @TELsBench channel on youtube]
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -75,53 +75,5 @@ String MyHelpers::getMonthDayString(time_t rawtime)
     uint8_t month = ti->tm_mon ;
     uint8_t mday = ti->tm_mday;
     return  String(mday) + "/" +  String(month+1);        
-}
-
-String MyHelpers::getDateInfoString(time_t rawtime, uint8_t dayOfTheWeek) 
-{
-    struct tm * ti;
-    ti = localtime (&rawtime);
-    uint8_t month = ti->tm_mon ;
-    uint8_t mday = ti->tm_mday;
-    return weekDays[dayOfTheWeek] + " " + months[month]+ " " + String(mday) + getDOMSuffix(mday);        
-}
-
-// Returns month day / month i.e. 22/1
-String MyHelpers::getDayOfMonthString(time_t rawtime)
-{
-
-    struct tm * ti;
-    ti = localtime (&rawtime);
-    uint8_t month = ti->tm_mon ;
-    uint8_t mday = ti->tm_mday;
-    return   String(mday) + "/" + String(month);  
-    
-}
-
- String MyHelpers::getFullDateString(time_t rawTime)
-{
-  TimeElements te;
-  breakTime(rawTime,te);
-  return   String(te.Day) + String("/") + String(te.Month) + String("/") + String(te.Year+1970);
-    
-}
-
-String MyHelpers::getTimeStampString(time_t rawtime,bool showColon=true) {
-    struct tm * ti;
-    ti = localtime (&rawtime);
-    uint8_t hours     = ti->tm_hour;
-    String  hoursStr  = hours < 10 ? "0" + String(hours) : String(hours);
-    uint8_t minutes   = ti->tm_min;
-    String  minuteStr = minutes < 10 ? "0" + String(minutes) : String(minutes);
-    return  hoursStr + (showColon ? ":" : " " ) + minuteStr;
-}
-
-char * MyHelpers::string2char(String command){  
-    char* p;
-    if(command.length()!=0)
-        p = const_cast<char*>(command.c_str());  
-    else
-        p = const_cast<char*>("");   
-    return p;
 }
 

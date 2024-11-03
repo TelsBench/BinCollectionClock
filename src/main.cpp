@@ -1,3 +1,27 @@
+/*
+MIT License
+
+Copyright (c) [2024] [TEL at @TELsBench channel on youtube]
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+*/
+
 #include <Arduino.h>
 #include <TFT_eSPI.h>
 #include <SPI.h>    
@@ -6,8 +30,8 @@
 #include <WiFiUdp.h> 
 #include "BinContainer.h"
 #include "MyHelpers.h"
-#include <TimeLib.h>
 #include <time.h>
+#include <TimeLib.h>
 
 #define LEAP_YEAR(Y)( ((1970+(Y))>0) && !((1970+(Y))%4) && ( ((1970+(Y))%100) || !((1970+(Y))%400) ) )
 
@@ -27,8 +51,7 @@ MyHelpers myHelpers;
 
 //DEFINES - OTHER
 #define DST_SWITCH  GPIO_NUM_19 // Daylight Saving Switch input GPIO Pin.
-//#define DO_CONFIG   GPIO_NUM_16 // Press before Power On/Reset, clock will go into SoftAP mode and allow config via a web browser.
-#define numBins  4  //Number of bins needed
+#define numBins  4  //Number of bins needed MAX for this version of software.
 
 //Time Client
 WiFiUDP ntpUDP;
@@ -39,8 +62,9 @@ void DrawBins();
 
 // Main Loop Control
 bool firstTime = true;
+bool colonOn;
 
-//Colon Only Appears every half second
+//Colon toggles every 500mS
 bool showColon = true;
 
 //LastKnownDSTSwitch
@@ -265,7 +289,8 @@ void setup(void)
   tft.init();
   tft.setRotation(1);
   tft.setTextSize(1);
-
+  
+  //Get Connected
   if( !GetConnected()) 
   {
     Serial.println("ERROR  : Unable to get connected");
@@ -303,23 +328,13 @@ void setup(void)
   AllBins[2] =  BinContainer(timeClient);
   AllBins[2].Init(240,10,40,60, 0,TFT_BLACK,"Food");
   AllBins[2].SetCollectionStartFrequency(exp_t,1, timeClient.getEpochTime());
-
 }
 
-bool colonOn;
-//int displayBinsCounter =0;
 void loop() 
 {
    //DSTCHECK on Startup or when Position Changes of DST Swtich.
   if( firstTime || (LastKnownDSTSWITCH != digitalRead(DST_SWITCH)))   DSTCHECK(); 
- 
   delay(500);
-
-   //TimeElements de; de.Year=54;de.Month=11;de.Day=3;de.Hour=23;de.Minute=59;de.Second=52;
-
-   //if(firstTime) timeClient.SetCurrentEpoch(makeTime(de));
-
-  //No longer first time after first iteration of the loop
   displayTimeString(colonOn); 
   firstTime=false;  
 }

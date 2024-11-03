@@ -1,12 +1,31 @@
+/*
+MIT License
+
+Copyright (c) [2024] [TEL at @TELsBench channel on youtube]
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+*/
+
 #include "BinContainer.h"
-#include <TimeLib.h>
 #include <time.h>
+#include <TimeLib.h>
 #include <NTPClient.h>
-#include <ctime>
-#include <iostream>
-
-//Constructors
-
 
 void BinContainer::Init( uint16_t x, uint16_t y,uint16_t width, uint16_t height, uint16_t binType , uint16_t color, String caption)
 {
@@ -20,12 +39,12 @@ void BinContainer::Init( uint16_t x, uint16_t y,uint16_t width, uint16_t height,
     const char* weekdayNames[] = {"Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"};
 }
 
-
 //Literally Returns this field
 time_t BinContainer::GetCurrentCollectionDate()
 {
   return this->startCollectionDate;
 }
+
 //Calculates the next valid Collectiion Date
 time_t BinContainer::GetNextValidCollectionDate(time_t expectedStart_tm,uint16_t everyNWeeks, time_t  local_tm)
 {
@@ -60,6 +79,7 @@ time_t BinContainer::GetNextValidCollectionDate(time_t expectedStart_tm,uint16_t
    }
 
 }
+
 String BinContainer::getWeekday(time_t posixTime) {
     const int SECONDS_IN_A_DAY = 86400;
     const int DAYS_IN_A_WEEK = 7;
@@ -77,25 +97,25 @@ String BinContainer::getWeekday(time_t posixTime) {
     return weekdays[weekdayIndex];
 }
 
- time_t BinContainer::getThisSunday(time_t localTime_t ) 
- {
-    TimeElements localTime_tm;
-    breakTime(localTime_t,localTime_tm);
-    localTime_tm.Hour=23;
-    localTime_tm.Minute=59;
-    localTime_tm.Second=59;
-    localTime_t = makeTime(localTime_tm);
+time_t BinContainer::getThisSunday(time_t localTime_t ) 
+{
+   TimeElements localTime_tm;
+   breakTime(localTime_t,localTime_tm);
+   localTime_tm.Hour=23;
+   localTime_tm.Minute=59;
+   localTime_tm.Second=59;
+   localTime_t = makeTime(localTime_tm);
 
-    // If this is sunday, then return the same date
-    if( localTime_tm.Wday == 1) return localTime_t;
-    int daysToSunday = 7 - localTime_tm.Wday + 1;
+   // If this is sunday, then return the same date
+   if( localTime_tm.Wday == 1) return localTime_t;
+   int daysToSunday = 7 - localTime_tm.Wday + 1;
 
-    // add  the days to get the next Sunday
-    time_t sunday_t = localTime_t += daysToSunday * 24 * 3600; // 24 hours * 3600 seconds
-   TimeElements sunday_tm;  
-   breakTime(sunday_t,sunday_tm);
-   return sunday_t;
- }
+   // add  the days to get the next Sunday
+   time_t sunday_t = localTime_t += daysToSunday * 24 * 3600; // 24 hours * 3600 seconds
+TimeElements sunday_tm;  
+breakTime(sunday_t,sunday_tm);
+return sunday_t;
+}
 
 time_t BinContainer::SetCollectionStartFrequency(time_t expectedStart_tm,uint16_t everyNWeeks, time_t  local_tm)
 {
@@ -108,10 +128,12 @@ time_t BinContainer::SetCollectionStartFrequency(time_t expectedStart_tm,uint16_
    this->startCollectionDate=nextValidDate;  
    return nextValidDate;
 }
+
 void BinContainer::SetExplicitCollectionDate(time_t val)
 {
    this->startCollectionDate = val;
 }
+
 bool BinContainer::leapyear(int year)
 {
    if (year % 4 == 0 && year % 100 != 0 || year % 400 == 0)
@@ -119,6 +141,7 @@ bool BinContainer::leapyear(int year)
    else
       return false;
 }
+
 time_t BinContainer::tmConvert_t(int YYYY, byte MM, byte DD, byte hh, byte mm, byte ss)
 {
   struct tm this_tm;
@@ -178,6 +201,7 @@ void BinContainer::Draw(TFT_eSPI tft)
       break;
    }
 }
+
 void BinContainer::DrawWheelie(TFT_eSPI tft)
 {
   //Wheelie Bin
@@ -216,6 +240,8 @@ void BinContainer::DrawWheelie(TFT_eSPI tft)
    String monthAndDay =myHelpers.getMonthDayString((int)startCollectionDate);
    tft.drawCentreString(monthAndDay,capX,capY+40,1); 
 }
+
+//Future Development.
 void BinContainer::DrawHandledBag(TFT_eSPI tft)
 {
    //Future development
