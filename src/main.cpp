@@ -33,8 +33,6 @@ SOFTWARE.
 #include <time.h>
 #include <TimeLib.h>
 
-#define LEAP_YEAR(Y)( ((1970+(Y))>0) && !((1970+(Y))%4) && ( ((1970+(Y))%100) || !((1970+(Y))%400) ) )
-
 //Display
 TFT_eSPI tft = TFT_eSPI();  
 
@@ -50,8 +48,9 @@ MyHelpers myHelpers;
 #define Keys_DST_OFFSET_SECONDS  3600  
 
 //DEFINES - OTHER
-#define DST_SWITCH  GPIO_NUM_19 // Daylight Saving Switch input GPIO Pin.
+#define DST_SWITCH  GPIO_NUM_5 // Daylight Saving Switch input GPIO Pin. 
 #define numBins  4  //Number of bins needed MAX for this version of software.
+
 
 //Time Client
 WiFiUDP ntpUDP;
@@ -266,6 +265,7 @@ void DrawBins()
 void setup(void) 
 {
    Serial.begin(115200);
+   pinMode(GPIO_NUM_19,INPUT_PULLUP);
 
   //DSTCHECK on Startup or when Position Changes of DST Swtich.
   int currentDSTSwitchState =  digitalRead(DST_SWITCH);   
