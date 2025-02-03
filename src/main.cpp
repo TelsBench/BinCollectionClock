@@ -305,25 +305,25 @@ void setup(void)
   //Define Bins
   TimeElements exp_tm;  
   time_t exp_t; 
-  exp_tm.Year = 2024-1970;exp_tm.Month=11;exp_tm.Day=2;exp_tm.Hour=0;exp_tm.Minute=0;exp_tm.Second=0;
+  exp_tm.Year = 2025-1970;exp_tm.Month=2;exp_tm.Day=6;exp_tm.Hour=0;exp_tm.Minute=0;exp_tm.Second=0;
   exp_t = makeTime(exp_tm);
   AllBins[3] =  BinContainer(timeClient);
   AllBins[3].Init(30,10,40,60,0,TFT_BLACK,"House");
   AllBins[3].SetCollectionStartFrequency(exp_t,2,timeClient.getEpochTime());
 
-  exp_tm.Year = 2024-1970;exp_tm.Month=11;exp_tm.Day=3;exp_tm.Hour=0;exp_tm.Minute=0;exp_tm.Second=0;
+  exp_tm.Year = 2025-1970;exp_tm.Month=2;exp_tm.Day=6;exp_tm.Hour=0;exp_tm.Minute=0;exp_tm.Second=0;
   exp_t = makeTime(exp_tm);
   AllBins[0] =  BinContainer(timeClient);
-  AllBins[0].Init(100,10,40,60, 0,TFT_GREEN,"Gardn");
+  AllBins[0].Init(100,10,40,60, 0,TFT_BROWN,"Gardn");
   AllBins[0].SetCollectionStartFrequency(exp_t,2, timeClient.getEpochTime());
 
-  exp_tm.Year = 2024-1970;exp_tm.Month=11;exp_tm.Day=7;exp_tm.Hour=0;exp_tm.Minute=0;exp_tm.Second=0;
+  exp_tm.Year = 2025-1970;exp_tm.Month=2;exp_tm.Day=13;exp_tm.Hour=0;exp_tm.Minute=0;exp_tm.Second=0;
   exp_t = makeTime(exp_tm); 
   AllBins[1] =  BinContainer(timeClient);
-  AllBins[1].Init(170,10,40,60, 0,TFT_RED,"Recyc");
+  AllBins[1].Init(170,10,40,60, 0,TFT_GREEN,"Recyc");
   AllBins[1].SetCollectionStartFrequency(exp_t,2, timeClient.getEpochTime());
 
-  exp_tm.Year = 2024-1970;exp_tm.Month=11;exp_tm.Day=7;exp_tm.Hour=0;exp_tm.Minute=0;exp_tm.Second=0;
+  exp_tm.Year = 2025-1970;exp_tm.Month=2;exp_tm.Day=13;exp_tm.Hour=0;exp_tm.Minute=0;exp_tm.Second=0;
   exp_t = makeTime(exp_tm); 
   AllBins[2] =  BinContainer(timeClient);
   AllBins[2].Init(240,10,40,60, 0,TFT_BLACK,"Food");
