@@ -1,0 +1,21 @@
+{
+	"folders": [
+		{
+			"path": "../.."
+		},
+		{
+			"path": "../../../ESP32_INTERNET_CLOCK"
+		},
+		{
+			"path": "../../../SundayShit"
+		}
+	],
+	"settings": {
+		"files.associations": {
+			"cstddef": "cpp",
+			"limits": "cpp",
+			"ctime": "cpp",
+			"iostream": "cpp"
+		}
+	}
+}
